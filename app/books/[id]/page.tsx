@@ -19,15 +19,7 @@ interface BookFile {
   file_size: number
 }
 
-export async function generateStaticParams() {
-  const supabase = await createClient()
-
-  const { data: books } = await supabase.from("books").select("id")
-
-  return (books || []).map((book) => ({
-    id: book.id,
-  }))
-}
+export const dynamic = "force-dynamic"
 
 export default async function BookDetailPage({ params }: { params: { id: string } }) {
   const supabase = await createClient()
