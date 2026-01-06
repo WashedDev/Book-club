@@ -19,15 +19,30 @@ interface BookFile {
   file_size: number
 }
 
+export async function generateStaticParams() {
+  const supabase = await createClient()
+
+  const { data: books } = await supabase.from("books").select("id")
+
+  return (books || []).map((book) => ({
+    id: book.id,
+  }))
+}
+
 export default async function BookDetailPage({ params }: { params: { id: string } }) {
   const supabase = await createClient()
+
+  console.log("[v0] Fetching book with ID:", params.id)
 
   const { data: book, error } = (await supabase.from("books").select("*").eq("id", params.id).single()) as {
     data: Book | null
     error: any
   }
 
+  console.log("[v0] Book query result:", { book, error })
+
   if (!book || error) {
+    console.log("[v0] Book not found, returning 404")
     notFound()
   }
 
